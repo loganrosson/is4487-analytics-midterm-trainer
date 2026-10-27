@@ -16,7 +16,7 @@ WHO WROTE WHAT  (every question is tagged on screen)
     samples (RP1-RP5), 26 questions plus 1 essay.  Canvas never showed the answer key, so the keys for these
     were worked out from the readings and labs.  Some PM answer choices are shortened from the Canvas
     wording, and the code shown with PM3, PM7, PM8, RP2, RP4 and RP5 was added so the Code Lab can run it.
-  * WRITTEN BY CLAUDE: everything else (75 concept drills, 37 code-reading questions, 17 business cases,
+  * PRACTICE QUESTIONS: everything else (75 concept drills, 37 code-reading questions, 17 business cases,
     essays E2-E9, the model answers and all 64 flashcards).  They are practice questions meant to match
     your professor's style, not actual exam questions.
 
@@ -2539,27 +2539,27 @@ for _q in BANK:
 
 # ---------------------------------------------------------------------------
 # Who wrote each question. Only the Canvas practice exam (PM1-PM22, Q21 is the essay E1) and the
-# review-page samples (RP1-RP5) are your professor's. Everything else was written by Claude.
+# review-page samples (RP1-RP5) are your professor's. Everything else is practice material written for this trainer.
 # ---------------------------------------------------------------------------
 PROF_GROUPS = ("Practice Midterm", "Review Page")
 PROF_ESSAYS = ("E1",)
-CODE_ADDED_BY_CLAUDE = ("PM3", "PM7", "PM8", "RP2", "RP4", "RP5")
+CODE_ADDED_FOR_LAB = ("PM3", "PM7", "PM8", "RP2", "RP4", "RP5")
 
 
 def origin_of(item):
-    """'prof' = your professor's question, 'claude' = written by Claude. Works for questions and essay items."""
+    """'prof' = your professor's question, 'extra' = practice question written for this trainer. Works for questions and essay items."""
     if item.get("kind") == "essay":
-        return "prof" if item["id"] in PROF_ESSAYS else "claude"
-    return "prof" if item["group"] in PROF_GROUPS else "claude"
+        return "prof" if item["id"] in PROF_ESSAYS else "extra"
+    return "prof" if item["group"] in PROF_GROUPS else "extra"
 
 
 def origin_chip(item):
-    return "PROFESSOR'S QUESTION" if origin_of(item) == "prof" else "PRACTICE QUESTION (by Claude)"
+    return "PROFESSOR'S QUESTION" if origin_of(item) == "prof" else "PRACTICE QUESTION"
 
 
 def origin_note(item):
-    if origin_of(item) == "claude":
-        return ("Written by Claude to practice the same ideas in the style of your professor's questions. "
+    if origin_of(item) == "extra":
+        return ("A practice question on the same ideas, in the style of your professor's questions. "
                 "It is not an actual exam question.")
     if item.get("kind") == "essay":
         return "From your professor's Canvas practice exam (Q21)."
@@ -2568,8 +2568,8 @@ def origin_note(item):
     else:
         note = ("From your professor's Canvas practice exam. Canvas never showed the answer key, so the answer was "
                 "worked out from the readings. Some choices may be shortened from the Canvas wording.")
-    if item["id"] in CODE_ADDED_BY_CLAUDE:
-        note += " The code shown was added by Claude so the Code Lab can run it."
+    if item["id"] in CODE_ADDED_FOR_LAB:
+        note += " The code shown was added so the Code Lab can run it."
     return note
 
 
@@ -3204,7 +3204,7 @@ if HAVE_TK:
 
 
     def make_chip(parent, item):
-        """Small colored tag: purple = your professor's question, grey = practice question written by Claude."""
+        """Small colored tag: purple = your professor's question, grey = practice question."""
         prof = origin_of(item) == "prof"
         return tk.Label(parent, text=origin_chip(item), font=F["bold"], bg=B4 if prof else LINE,
                         fg="#fefefe" if prof else TEXT, padx=8, pady=2)
@@ -4369,7 +4369,7 @@ if HAVE_TK:
                       foreground=MUTED).pack(anchor="w")
             self.wlabel(f, f"Who wrote what: only {len(PROF_QUESTIONS)} questions plus the Q21 essay are your professor's (the Canvas practice "
                            "exam PM1-PM22 and the review-page samples RP1-RP5). They carry a purple PROFESSOR'S QUESTION tag. Everything "
-                           "else carries a grey PRACTICE QUESTION tag: Claude wrote it, trying to match his style, but it is not an "
+                           "else carries a grey PRACTICE QUESTION tag: it was written to match his style, but it is not an "
                            "actual exam question. Canvas never showed the answer key, so the keys for the professor's questions were "
                            "worked out from the readings and labs (the notes say so).",
                         fg=MUTED).pack(fill="x", pady=(6, 0))
@@ -4924,7 +4924,7 @@ if HAVE_TK:
                 ttk.Label(f, text="Essays: " + ",  ".join(f"{i}: {h}/{t} key points" for i, h, t in self.essay_log),
                           foreground=MUTED).pack(anchor="w")
             weak = []
-            sources = {"prof": "Professor's questions", "claude": "Practice questions (written by Claude)"}
+            sources = {"prof": "Professor's questions", "extra": "Practice questions"}
             for title, stats, names, bad_keys in (("BY SOURCE", getattr(self, "source_stats", {}), sources, None),
                                                   ("BY TOPIC", self.topic_stats, TOPICS, None),
                                                   ("BY SKILL  (red = your weak spots)", self.skill_stats, SKILLS, weak)):
